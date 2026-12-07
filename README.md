@@ -2,7 +2,7 @@
 
 Android app to log your weight once a day, in Dutch, English or Japanese.
 
-- Chart with daily weight and weekly average
+- Chart with your daily weight
 - Weekly averages table
 - Home-screen widget
 - Optional Nextcloud sync

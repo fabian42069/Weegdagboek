@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Startscherm-widget: gewicht van de laatste 30 dagen met weekgemiddelde, in Catppuccin Macchiato. */
+/** Startscherm-widget: gewicht van de laatste 30 dagen, in Catppuccin Macchiato. */
 public class WeightWidget extends AppWidgetProvider {
 
     private static final String PREFS = "widget";
@@ -175,15 +175,9 @@ public class WeightWidget extends AppWidgetProvider {
 
         List<Entry> data = new ArrayList<>();
         for (Entry e : all) if (!e.date.isBefore(start)) data.add(e);
-        List<double[]> wk = new ArrayList<>();
-        for (Week w : weeks.values()) {
-            double x = w.monday.toEpochDay() + 3;
-            if (x >= x0 - 3 && x <= x1 + 3) wk.add(new double[]{Math.min(Math.max(x, x0), x1), w.avg()});
-        }
 
         double yMin = Double.MAX_VALUE, yMax = -Double.MAX_VALUE;
         for (Entry e : data) { yMin = Math.min(yMin, e.kg); yMax = Math.max(yMax, e.kg); }
-        for (double[] p : wk) { yMin = Math.min(yMin, p[1]); yMax = Math.max(yMax, p[1]); }
         double span = Math.max(yMax - yMin, 1);
         double step = span <= 2 ? 0.5 : span <= 5 ? 1 : span <= 12 ? 2 : 5;
         yMin = Math.floor((yMin - span * 0.1) / step) * step;
@@ -217,8 +211,8 @@ public class WeightWidget extends AppWidgetProvider {
 
         // dagelijkse lijn, onderbroken bij gaten van meer dan 3 dagen
         Paint daily = new Paint(Paint.ANTI_ALIAS_FLAG);
-        daily.setColor(MAUVE); daily.setAlpha(140); daily.setStyle(Paint.Style.STROKE);
-        daily.setStrokeWidth(1.5f * d); daily.setStrokeJoin(Paint.Join.ROUND);
+        daily.setColor(MAUVE); daily.setStyle(Paint.Style.STROKE);
+        daily.setStrokeWidth(2f * d); daily.setStrokeJoin(Paint.Join.ROUND);
         Path dp = new Path();
         long prev = Long.MIN_VALUE;
         for (Entry e : data) {
@@ -234,21 +228,6 @@ public class WeightWidget extends AppWidgetProvider {
             cv.drawCircle((float) sx.applyAsDouble(e.date.toEpochDay()), (float) sy.applyAsDouble(e.kg), 2f * d, dot);
         }
 
-        // weekgemiddelde
-        if (!wk.isEmpty()) {
-            Paint wl = new Paint(Paint.ANTI_ALIAS_FLAG);
-            wl.setColor(PEACH); wl.setStyle(Paint.Style.STROKE); wl.setStrokeWidth(2.5f * d);
-            wl.setStrokeCap(Paint.Cap.ROUND); wl.setStrokeJoin(Paint.Join.ROUND);
-            Path wp = new Path();
-            for (int i = 0; i < wk.size(); i++) {
-                float px = (float) sx.applyAsDouble(wk.get(i)[0]), py = (float) sy.applyAsDouble(wk.get(i)[1]);
-                if (i == 0) wp.moveTo(px, py); else wp.lineTo(px, py);
-            }
-            cv.drawPath(wp, wl);
-            Paint wd = new Paint(Paint.ANTI_ALIAS_FLAG);
-            wd.setColor(PEACH);
-            for (double[] p : wk) cv.drawCircle((float) sx.applyAsDouble(p[0]), (float) sy.applyAsDouble(p[1]), 3f * d, wd);
-        }
         return bmp;
     }
 

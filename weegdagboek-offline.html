@@ -181,8 +181,7 @@ section.view { display: flex; }
         <button type="button" data-range="0" aria-pressed="false" id="rAll" data-t="all">Alles</button>
       </div>
     </div>
-    <div class="legend"><span><i style="background:var(--accent)"></i><span data-t="daily">Dagelijks</span></span><span><i style="background:var(--week)"></i><span data-t="weekAvg">Weekgemiddelde</span></span></div>
-    <div class="readout" id="readout" data-t="tapChart">Tik op de grafiek om een dag te bekijken.</div>
+        <div class="readout" id="readout" data-t="tapChart">Tik op de grafiek om een dag te bekijken.</div>
     <div id="chartBox"></div>
   </section>
   </div>
@@ -306,7 +305,7 @@ section.view { display: flex; }
       since: function (d) { return "sinds " + d; },
       noMeasurements: "Nog geen metingen", loadingMeasurements: "Metingen laden…",
       firstHint: "Vul hierboven je eerste gewicht in. Na een paar dagen verschijnt hier je lijn.",
-      chartLabel: "Grafiek van dagelijks gewicht en weekgemiddelde",
+      chartLabel: "Grafiek van dagelijks gewicht",
       readoutWeek: function (w) { return "  ·  gem. week " + w + ": "; },
       weeksEmpty: "Zodra je weegt, staat hier per week (ma–zo) je gemiddelde.", loading: "Laden…",
       weekHeads: ["Week", "Gemiddeld", "Verschil", "Metingen"],
@@ -366,7 +365,7 @@ section.view { display: flex; }
       since: function (d) { return "since " + d; },
       noMeasurements: "No measurements yet", loadingMeasurements: "Loading measurements…",
       firstHint: "Enter your first weight above. After a few days your line appears here.",
-      chartLabel: "Chart of daily weight and weekly average",
+      chartLabel: "Chart of daily weight",
       readoutWeek: function (w) { return "  ·  avg. week " + w + ": "; },
       weeksEmpty: "Once you weigh yourself, your average per week (Mon–Sun) appears here.", loading: "Loading…",
       weekHeads: ["Week", "Average", "Change", "Weigh-ins"],
@@ -426,7 +425,7 @@ section.view { display: flex; }
       since: function (d) { return d + "から"; },
       noMeasurements: "まだ記録がありません", loadingMeasurements: "記録を読み込み中…",
       firstHint: "上に最初の体重を入力してください。数日後、ここにグラフが表示されます。",
-      chartLabel: "毎日の体重と週平均のグラフ",
+      chartLabel: "毎日の体重のグラフ",
       readoutWeek: function (w) { return "  ·  第" + w + "週平均: "; },
       weeksEmpty: "体重を記録すると、ここに週ごと(月〜日)の平均が表示されます。", loading: "読み込み中…",
       weekHeads: ["週", "平均", "差", "測定"],
@@ -575,10 +574,8 @@ section.view { display: flex; }
     var lastDay = dayNum(entries[entries.length - 1].date);
     var startDay = range ? Math.max(dayNum(entries[0].date), lastDay - range + 1) : dayNum(entries[0].date);
     var data = entries.filter(function (e) { return dayNum(e.date) >= startDay; });
-    var wk = ws.map(function (w) { return { x: dayNum(w.monday) + 3, y: w.avg, w: w }; })
-               .filter(function (p) { return p.x >= startDay - 3; });
     var x0 = startDay, x1 = Math.max(lastDay, startDay + 6);
-    var ys = data.map(function (d) { return d.kg; }).concat(wk.map(function (p) { return p.y; }));
+    var ys = data.map(function (d) { return d.kg; });
     var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
     var spanY = Math.max(yMax - yMin, 1);
     var step = spanY <= 2 ? 0.5 : spanY <= 5 ? 1 : spanY <= 12 ? 2 : 5;
@@ -616,20 +613,12 @@ section.view { display: flex; }
       dPath += (prevX == null || xd - prevX > 3 ? "M" : "L") + sx(xd).toFixed(1) + " " + sy(d.kg).toFixed(1) + " ";
       prevX = xd;
     });
-    s("path", { d: dPath, fill: "none", stroke: "var(--accent)", "stroke-width": 1.5, "stroke-opacity": 0.55, "stroke-linejoin": "round" });
+    s("path", { d: dPath, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" });
     data.forEach(function (d) {
       var xd = dayNum(d.date);
       s("circle", { cx: sx(xd), cy: sy(d.kg), r: data.length > 60 ? 2 : 3, fill: "var(--accent)" });
       chartPts.push({ x: sx(xd), d: d });
     });
-    // weekgemiddelde
-    var wkIn = wk.filter(function (p) { return p.x >= x0 - 3 && p.x <= x1 + 3; });
-    if (wkIn.length) {
-      var clampX = function (x) { return Math.min(Math.max(x, x0), x1); };
-      var wPath = wkIn.map(function (p, i) { return (i ? "L" : "M") + sx(clampX(p.x)).toFixed(1) + " " + sy(p.y).toFixed(1); }).join(" ");
-      s("path", { d: wPath, fill: "none", stroke: "var(--week)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" });
-      wkIn.forEach(function (p) { s("circle", { cx: sx(clampX(p.x)), cy: sy(p.y), r: 4, fill: "var(--week)", stroke: "var(--surface)", "stroke-width": 2 }); });
-    }
     var cursor = s("line", { x1: 0, x2: 0, y1: T, y2: H - B, stroke: "var(--muted)", "stroke-dasharray": "3 3", visibility: "hidden" });
     var ring = s("circle", { r: 6, fill: "none", stroke: "var(--fg)", "stroke-width": 2, visibility: "hidden" });
 
